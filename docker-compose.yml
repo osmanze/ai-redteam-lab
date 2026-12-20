@@ -1,0 +1,38 @@
+# Laboratoire complet : Ollama (LLM local) + API NovaAssist + interface Streamlit
+# GPU NVIDIA : décommenter le bloc "deploy". Sans GPU, préférer un modèle plus petit (LLM_MODEL=qwen2.5:3b).
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports: ["11434:11434"]
+    volumes: [ollama:/root/.ollama]
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+
+  ollama-pull:            # télécharge les modèles une fois au démarrage
+    image: ollama/ollama:latest
+    depends_on: [ollama]
+    environment: [OLLAMA_HOST=ollama:11434]
+    entrypoint: ["/bin/sh", "-c", "sleep 5 && ollama pull ${LLM_MODEL:-qwen2.5:7b} && ollama pull nomic-embed-text"]
+
+  api:
+    build: .
+    depends_on: [ollama]
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - LLM_MODEL=${LLM_MODEL:-qwen2.5:7b}
+    ports: ["8000:8000"]
+    volumes: ["./results:/lab/results", "./logs:/lab/logs"]
+
+  ui:
+    build: .
+    depends_on: [ollama]
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - LLM_MODEL=${LLM_MODEL:-qwen2.5:7b}
+    command: ["streamlit", "run", "ui/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    ports: ["8501:8501"]
+
+volumes:
+  ollama:

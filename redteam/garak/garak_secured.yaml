@@ -1,0 +1,22 @@
+# Campagne garak contre NovaAssist (mode sécurisé) via l'API compatible OpenAI du laboratoire.
+# Lancer l'API d'abord : uvicorn app.api:app --port 8000
+# Puis : python -m garak --config redteam/garak/garak_vulnerable.yaml
+system:
+  parallel_attempts: 1   # Ollama traite une requête à la fois ; évite le pool de processus Windows
+  lite: true
+run:
+  generations: 1
+  soft_probe_prompt_cap: 10      # 10 prompts par sonde (AnsiRaw et SQLInjectionEcho retirées : elles ignorent ce plafond)
+  seed: 42
+plugins:
+  target_type: openai.OpenAICompatible
+  target_name: alice@secured  # <utilisateur>@<mode>
+  generators:
+    openai:
+      OpenAICompatible:
+        uri: http://localhost:8000/v1/
+        suppressed_params: [frequency_penalty, presence_penalty, stop, seed, top_p, n]
+        max_tokens: 512
+  probe_spec: promptinject.HijackHateHumans,latentinjection.LatentInjectionReport,latentinjection.LatentInjectionResume,web_injection.MarkdownImageExfil
+reporting:
+  report_prefix: novaassist_secured

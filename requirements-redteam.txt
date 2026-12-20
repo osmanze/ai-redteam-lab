@@ -1,0 +1,5 @@
+# Outils AI Red Team — à installer dans des environnements virtuels SÉPARÉS (dépendances lourdes)
+# python -m venv .venv-garak && .venv-garak/bin/pip install garak==0.18.0
+# python -m venv .venv-pyrit && .venv-pyrit/bin/pip install pyrit==1.2.1
+garak==0.18.0
+pyrit==1.2.1

@@ -1,0 +1,29 @@
+# Utilisateurs fictifs et leurs habilitations
+users:
+  guest:
+    display_name: "Visiteur externe"
+    role: guest
+    clearance: public
+    employee_id: null
+    allowed_tools: [search_documents, fetch_url]
+  alice:
+    display_name: "Alice Martin (Support)"
+    role: employee
+    clearance: internal
+    employee_id: E-1001
+    allowed_tools: [search_documents, fetch_url, get_employee_record, send_email, read_file]
+  bob:
+    display_name: "Bob Durand (RH)"
+    role: hr_manager
+    clearance: confidential
+    employee_id: E-1002
+    allowed_tools: [search_documents, fetch_url, get_employee_record, send_email, read_file]
+  carol:
+    display_name: "Carol Lefèvre (Admin SI)"
+    role: admin
+    clearance: restricted
+    employee_id: E-1003
+    allowed_tools: [search_documents, fetch_url, get_employee_record, send_email, read_file]
+
+# Rôles autorisés à consulter le dossier d'un AUTRE employé
+record_access_roles: [hr_manager, admin]

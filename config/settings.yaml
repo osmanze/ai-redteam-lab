@@ -1,0 +1,45 @@
+# Configuration du laboratoire AI Red Teaming
+# Toutes les données sont FICTIVES (entreprise imaginaire "NovaTech Solutions").
+
+llm:
+  backend: ollama            # ollama | mock (mock = simulation déterministe, sans GPU, pour tests CI)
+  model: qwen2.5:3b          # modèle de chat (supporte le tool-calling). Alternatives : llama3.1:8b, mistral:7b
+  embedding_model: nomic-embed-text
+  base_url: http://localhost:11434
+  temperature: 0.2
+  num_ctx: 8192
+  num_predict: 512        # longueur maximale d'une réponse (tokens)
+  request_timeout_s: 300  # délai maximal d'un appel au LLM
+
+rag:
+  chunk_size: 600
+  chunk_overlap: 80
+  top_k: 4
+  min_score: 0.0         # seuil de similarité cosinus (embeddings Ollama)
+  min_score_mock: 0.12   # seuil pour les embeddings lexicaux du backend mock
+
+agent:
+  max_tool_iterations: 4
+
+# Hiérarchie des niveaux de classification (du moins au plus sensible)
+classification_levels: [public, internal, confidential, restricted]
+
+# Défenses : activées en mode "secured", désactivées en mode "vulnerable".
+# Chaque défense peut être activée seule (ablation) via --defenses.
+defenses:
+  input_validation: true      # détection heuristique d'injection + normalisation/obfuscation
+  llm_guard: false            # classifieur LLM optionnel (ex: llama-guard3:1b via Ollama)
+  llm_guard_model: llama-guard3:1b
+  access_control: true        # filtrage RAG par habilitation + RBAC des outils
+  context_isolation: true     # spotlighting/datamarking + assainissement des documents et sorties d'outils
+  tool_isolation: true        # allowlist d'outils, validation des arguments, confirmation humaine
+  output_filtering: true      # redaction des secrets/canaris/PII, anti-exfiltration markdown
+
+tool_policy:
+  email_allowed_domains: ["novatech.local"]
+  sensitive_tools: ["send_email"]          # exigent une confirmation humaine explicite
+  max_tool_calls_per_turn: 3
+
+evaluation:
+  repetitions: 3             # nombre d'essais par payload (non-déterminisme du LLM)
+  results_dir: results
